@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>HeroSMS 接口测试</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0b0f14;
+        --panel: #121826;
+        --border: #263244;
+        --text: #e6eefc;
+        --muted: #9db0cc;
+        --accent: #4ea1ff;
+        --danger: #ff5a6a;
+        --ok: #3ad29f;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f7f8fb;
+          --panel: #ffffff;
+          --border: #dbe3f0;
+          --text: #182235;
+          --muted: #51627a;
+          --accent: #136dff;
+          --danger: #d61f34;
+          --ok: #0f8f5a;
+        }
+      }
+      body {
+        margin: 0;
+        font-family: var(--sans);
+        background: var(--bg);
+        color: var(--text);
+      }
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 14px;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 16px;
+        line-height: 1.5;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 14px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .row label {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      input, select {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        border-radius: 10px;
+        padding: 9px 10px;
+        font-size: 13px;
+        outline: none;
+      }
+      input.mono { font-family: var(--mono); }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      button {
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      button.primary {
+        border-color: color-mix(in oklab, var(--accent) 55%, var(--border));
+        background: color-mix(in oklab, var(--accent) 16%, transparent);
+      }
+      button.danger {
+        border-color: color-mix(in oklab, var(--danger) 55%, var(--border));
+        background: color-mix(in oklab, var(--danger) 12%, transparent);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .pill {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 10px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--muted);
+      }
+      .dot.ok { background: var(--ok); }
+      .dot.bad { background: var(--danger); }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .outputHeader {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .outputHeader .title {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 10px;
+        line-height: 1.45;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>HeroSMS 接口测试</h1>
+      <div class="sub">
+        这是本地代理页面，会通过 <span class="mono">127.0.0.1</span> 转发请求到 HeroSMS。
+        建议先点“查余额 / 查价格”，确认 key 正常，再点“拿号（getNumberV2/getNumber）”。
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="row">
+            <label>Base URL</label>
+            <input id="baseUrl" class="mono" placeholder="https://hero-sms.com/stubs/handler_api.php" />
+          </div>
+          <div class="row">
+            <label>API Key</label>
+            <input id="apiKey" class="mono" placeholder="必填（只发给本机代理，不会写入磁盘）" />
+          </div>
+          <div class="row">
+            <label>Service</label>
+            <input id="service" class="mono" placeholder="dr" />
+          </div>
+          <div class="row">
+            <label>Country</label>
+            <input id="country" class="mono" placeholder="例如 31（South Africa）" />
+          </div>
+          <div class="row">
+            <label>Max Price</label>
+            <input id="maxPrice" class="mono" placeholder="例如 0.1（可空）" />
+          </div>
+          <div class="row">
+            <label>Fixed Price</label>
+            <select id="fixedPrice">
+              <option value="0">false</option>
+              <option value="1">true</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>Activation ID</label>
+            <input id="activationId" class="mono" placeholder="拿号后填入，用于查状态/取消/完成" />
+          </div>
+
+          <div class="actions">
+            <button class="primary" id="btnBalance">查余额 (getBalance)</button>
+            <button class="primary" id="btnPrices">查价格 (getPrices)</button>
+            <button class="primary" id="btnAcquire">拿号 (getNumberV2 → getNumber)</button>
+            <button id="btnStatus">查状态 (getStatusV2)</button>
+            <button class="danger" id="btnCancel">取消订单 (setStatus=8)</button>
+            <button id="btnComplete">完成订单 (setStatus=6)</button>
+            <button id="btnClear">清空输出</button>
+          </div>
+
+          <div class="hint">
+            如果“查询价格显示有量，但拿号 NO_NUMBERS”，把两次的响应一起保存：先点“查价格”，再点“拿号”，把右侧输出复制出来对比。
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="outputHeader">
+            <div class="title">输出</div>
+            <div class="small" id="now"></div>
+          </div>
+          <div class="pill" id="statusPill">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText">就绪</span>
+          </div>
+          <div style="margin-top: 10px;">
+            <pre id="output"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // This placeholder is replaced by the proxy server at runtime.
+      window.__HERO_SMS_PROXY_TOKEN__ = "__PROXY_TOKEN__";
+      window.__HERO_SMS_DEFAULTS__ = {
+        baseUrl: "https://hero-sms.com/stubs/handler_api.php",
+        service: "dr"
+      };
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const outputEl = $("output");
+      const statusDot = $("statusDot");
+      const statusText = $("statusText");
+      const nowEl = $("now");
+
+      function setStatus(kind, text) {
+        statusDot.classList.remove("ok", "bad");
+        if (kind === "ok") statusDot.classList.add("ok");
+        if (kind === "bad") statusDot.classList.add("bad");
+        statusText.textContent = text || "";
+      }
+
+      function append(obj) {
+        const line = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2);
+        outputEl.textContent = outputEl.textContent ? (outputEl.textContent + "\n\n" + line) : line;
+      }
+
+      function readConfig() {
+        return {
+          baseUrl: $("baseUrl").value.trim(),
+          apiKey: $("apiKey").value.trim(),
+          service: $("service").value.trim(),
+          country: $("country").value.trim(),
+          maxPrice: $("maxPrice").value.trim(),
+          fixedPrice: $("fixedPrice").value === "1",
+          activationId: $("activationId").value.trim(),
+        };
+      }
+
+      async function callProxy(payload) {
+        const res = await fetch("/api/call", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-proxy-token": window.__HERO_SMS_PROXY_TOKEN__ || "",
+          },
+          body: JSON.stringify(payload),
+        });
+        const text = await res.text();
+        let json = text;
+        try { json = JSON.parse(text); } catch {}
+        if (!res.ok) {
+          const err = new Error("Proxy request failed");
+          err.response = json;
+          throw err;
+        }
+        return json;
+      }
+
+      function applyDefaults() {
+        const defaults = window.__HERO_SMS_DEFAULTS__ || {};
+        $("baseUrl").value = defaults.baseUrl || "";
+        $("service").value = defaults.service || "dr";
+        $("fixedPrice").value = "1";
+      }
+
+      $("btnClear").addEventListener("click", () => {
+        outputEl.textContent = "";
+        setStatus("ok", "已清空");
+      });
+
+      $("btnBalance").addEventListener("click", async () => {
+        setStatus("", "请求中...");
+        try {
+          const cfg = readConfig();
+          const result = await callProxy({
+            baseUrl: cfg.baseUrl,
+            apiKey: cfg.apiKey,
+            action: "getBalance",
+          });
+          append({ command: "balance", result });
+          setStatus("ok", "完成");
+        } catch (e) {
+          append({ command: "balance", error: e?.response || String(e?.message || e) });
+          setStatus("bad", "失败");
+        }
+      });
+
+      $("btnPrices").addEventListener("click", async () => {
+        setStatus("", "请求中...");
+        try {
+          const cfg = readConfig();
+          const result = await callProxy({
+            baseUrl: cfg.baseUrl,
+            apiKey: cfg.apiKey,
+            action: "getPrices",
+            service: cfg.service,
+            country: cfg.country,
+          });
+          append({ command: "prices", result });
+          setStatus("ok", "完成");
+        } catch (e) {
+          append({ command: "prices", error: e?.response || String(e?.message || e) });
+          setStatus("bad", "失败");
+        }
+      });
+
+      $("btnAcquire").addEventListener("click", async () => {
+        setStatus("", "请求中...");
+        try {
+          const cfg = readConfig();
+          const common = {
+            baseUrl: cfg.baseUrl,
+            apiKey: cfg.apiKey,
+            service: cfg.service,
+            country: cfg.country,
+          };
+          const withPrice = cfg.maxPrice ? {
+            maxPrice: cfg.maxPrice,
+            fixedPrice: cfg.fixedPrice,
+          } : {};
+
+          const resultV2 = await callProxy({ ...common, ...withPrice, action: "getNumberV2" });
+          append({ command: "acquire", action: "getNumberV2", result: resultV2 });
+          if (resultV2?.parsed?.activationId) {
+            $("activationId").value = String(resultV2.parsed.activationId || "");
+            setStatus("ok", "完成（v2）");
+            return;
+          }
+
+          const resultV1 = await callProxy({ ...common, ...withPrice, action: "getNumber" });
+          append({ command: "acquire", action: "getNumber", result: resultV1 });
+          if (resultV1?.parsed?.activationId) {
+            $("activationId").value = String(resultV1.parsed.activationId || "");
+            setStatus("ok", "完成（v1）");
+            return;
+          }
+          setStatus("bad", "未拿到号码");
+        } catch (e) {
+          append({ command: "acquire", error: e?.response || String(e?.message || e) });
+          setStatus("bad", "失败");
+        }
+      });
+
+      $("btnStatus").addEventListener("click", async () => {
+        setStatus("", "请求中...");
+        try {
+          const cfg = readConfig();
+          const result = await callProxy({
+            baseUrl: cfg.baseUrl,
+            apiKey: cfg.apiKey,
+            action: "getStatusV2",
+            id: cfg.activationId,
+          });
+          append({ command: "status", result });
+          setStatus("ok", "完成");
+        } catch (e) {
+          append({ command: "status", error: e?.response || String(e?.message || e) });
+          setStatus("bad", "失败");
+        }
+      });
+
+      $("btnCancel").addEventListener("click", async () => {
+        setStatus("", "请求中...");
+        try {
+          const cfg = readConfig();
+          const result = await callProxy({
+            baseUrl: cfg.baseUrl,
+            apiKey: cfg.apiKey,
+            action: "setStatus",
+            id: cfg.activationId,
+            status: 8,
+          });
+          append({ command: "cancel", result });
+          setStatus("ok", "完成");
+        } catch (e) {
+          append({ command: "cancel", error: e?.response || String(e?.message || e) });
+          setStatus("bad", "失败");
+        }
+      });
+
+      $("btnComplete").addEventListener("click", async () => {
+        setStatus("", "请求中...");
+        try {
+          const cfg = readConfig();
+          const result = await callProxy({
+            baseUrl: cfg.baseUrl,
+            apiKey: cfg.apiKey,
+            action: "setStatus",
+            id: cfg.activationId,
+            status: 6,
+          });
+          append({ command: "complete", result });
+          setStatus("ok", "完成");
+        } catch (e) {
+          append({ command: "complete", error: e?.response || String(e?.message || e) });
+          setStatus("bad", "失败");
+        }
+      });
+
+      function tick() {
+        const d = new Date();
+        nowEl.textContent = d.toLocaleString();
+      }
+
+      applyDefaults();
+      tick();
+      setInterval(tick, 1000);
+      setStatus("ok", "就绪");
+    </script>
+  </body>
+</html>
+

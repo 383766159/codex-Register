@@ -1,0 +1,10 @@
+{
+  "name": "flowpilot",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "herosms:proxy": "node scripts/herosms-proxy.mjs",
+    "herosms:test": "node scripts/test-herosms.mjs",
+    "test": "node --test tests/*.test.js"
+  }
+}

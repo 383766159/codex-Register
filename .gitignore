@@ -1,0 +1,37 @@
+/docs/md
+
+/.github
+/_metadata/
+.vscode
+
+/data/account-run-history.txt
+/data/account-run-history.json
+.npm-test.log
+.omx/
+/node_modules
+/.runtime
+/docs/新步骤顺序
+/md/
+__pycache__/
+*.pyc
+.worktrees/
+# Local exported runtime settings
+/config.json
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+
+# Local env / secrets
+.env
+.env.*
+*.local
+
+# Logs
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
